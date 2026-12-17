@@ -24,6 +24,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.home.AnalyticsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.HomeDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.WrappedDestination
 import com.maxrave.simpmusic.ui.theme.ForceDarkContent
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiNavTransitions
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDestination
 import com.maxrave.simpmusic.ui.navigation.destination.library.MixForYouDestination
 import com.maxrave.simpmusic.ui.navigation.destination.player.FullscreenDestination
@@ -66,18 +67,12 @@ fun AppNavigationGraph(
     NavHost(
         navController,
         startDestination = startDestination,
-        enterTransition = {
-            fadeIn() + slideInHorizontally { -it }
-        },
-        exitTransition = {
-            fadeOut() + slideOutHorizontally { it }
-        },
-        popEnterTransition = {
-            fadeIn() + slideInHorizontally { -it }
-        },
-        popExitTransition = {
-            fadeOut() + slideOutHorizontally { it }
-        },
+        // One UI 9 page push/pop (sesl_fragment_open/close): 450ms (0.22,0.5,0,1) in,
+        // exit slides a third with a 150ms fade. Destinations with their own transitions keep them.
+        enterTransition = OneUiNavTransitions.enter,
+        exitTransition = OneUiNavTransitions.exit,
+        popEnterTransition = OneUiNavTransitions.popEnter,
+        popExitTransition = OneUiNavTransitions.popExit,
     ) {
         // Bottom bar destinations
         screen<HomeDestination> {

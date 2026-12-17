@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -93,6 +95,24 @@ fun OneUiListRow(
             HorizontalDivider(Modifier.padding(start = if (leadingIcon != null) 60.dp else 16.dp, end = 16.dp), thickness = 0.5.dp, color = c.divider)
         }
     }
+}
+
+/** One UI switch: accent track + white knob when on, gray track + white knob when off, no outline. */
+@Composable
+fun oneUiSwitchColors(): SwitchColors {
+    val c = OneUi.colors
+    return SwitchDefaults.colors(
+        checkedThumbColor = Color.White,
+        checkedTrackColor = c.accent,
+        checkedBorderColor = Color.Transparent,
+        uncheckedThumbColor = Color.White,
+        uncheckedTrackColor = c.surfaceContainerHigh,
+        uncheckedBorderColor = Color.Transparent,
+        disabledCheckedThumbColor = Color.White.copy(alpha = 0.6f),
+        disabledCheckedTrackColor = c.accent.copy(alpha = 0.5f),
+        disabledUncheckedThumbColor = Color.White.copy(alpha = 0.6f),
+        disabledUncheckedTrackColor = c.surfaceContainerHigh.copy(alpha = 0.5f),
+    )
 }
 
 /** Default tonal capsule button ("Set goal", "Merge", "Close all"). */

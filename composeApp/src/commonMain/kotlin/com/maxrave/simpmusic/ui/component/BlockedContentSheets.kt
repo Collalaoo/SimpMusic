@@ -51,6 +51,7 @@ import com.maxrave.simpmusic.ui.icon.MusicNote
 import com.maxrave.simpmusic.ui.icon.Person
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiSwitchColors
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.BlockedContentViewModel
 import kotlinx.coroutines.launch
@@ -97,6 +98,7 @@ fun BlockSongOrArtistSheet(
                 colors = colors,
             ) {
                 Switch(
+                    colors = oneUiSwitchColors(),
                     checked = blocked.blocksSong(videoId),
                     onCheckedChange = { block ->
                         viewModel.setSongBlocked(BlockedSong(videoId, title, songArtists.toListName().connectArtists(), thumbnail), block)
@@ -112,6 +114,7 @@ fun BlockSongOrArtistSheet(
                     colors = colors,
                 ) {
                     Switch(
+                        colors = oneUiSwitchColors(),
                         checked = blocked.blocksArtist(artist.id, artist.name),
                         onCheckedChange = { block ->
                             viewModel.setArtistBlocked(BlockedArtist(artist.id?.takeIf { it.isNotBlank() }, artist.name, picture), block)

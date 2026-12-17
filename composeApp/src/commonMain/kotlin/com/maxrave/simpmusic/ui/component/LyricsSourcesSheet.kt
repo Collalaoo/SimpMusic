@@ -48,6 +48,7 @@ import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.DragHandle
 import com.maxrave.simpmusic.ui.icon.SimpIcons
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiSwitchColors
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.LyricsSourcesViewModel
 import kotlinx.coroutines.launch
@@ -199,7 +200,7 @@ private fun SwitchRow(
             Text(text = subtitle, style = typo().bodySmall, color = if (enabled) colors.subtitle else colors.disabled)
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, colors = oneUiSwitchColors(), enabled = enabled)
     }
 }
 

@@ -37,6 +37,7 @@ import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.extension.greyScale
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiSwitchColors
 import com.maxrave.simpmusic.ui.theme.typo
 import androidx.compose.material3.RadioButton
 
@@ -150,6 +151,7 @@ fun SettingItem(
             if (switch != null) {
                 Spacer(Modifier.width(10.dp))
                 Switch(
+                    colors = oneUiSwitchColors(),
                     modifier = Modifier.wrapContentWidth(),
                     checked = switch.first,
                     onCheckedChange = {
@@ -271,7 +273,7 @@ private fun settingGroupColor(): Color =
 @Composable
 internal fun settingGroupBackground(): Color = settingGroupColor().copy(alpha = 0.5f)
 
-internal val SettingGroupShape = RoundedCornerShape(20.dp)
+internal val SettingGroupShape = RoundedCornerShape(26.dp) // OneUiShapes.Card
 private val SettingRowPaddingHorizontal = 16.dp
 private val SettingDividerThickness = 0.5.dp
 private val SettingGroupTopPadding = 24.dp

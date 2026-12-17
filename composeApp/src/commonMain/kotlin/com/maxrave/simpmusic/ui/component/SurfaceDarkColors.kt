@@ -41,7 +41,8 @@ fun rememberSurfaceDarkColors(): SurfaceDarkColors {
     } else {
         SurfaceDarkColors(
             container = cs.surfaceContainerLow,
-            handle = cs.outlineVariant,
+            // outlineVariant is One UI's 8–10% divider now — too faint for a drag handle.
+            handle = cs.onSurfaceVariant.copy(alpha = 0.5f),
             content = cs.onSurface,
             subtitle = cs.onSurfaceVariant,
             disabled = cs.onSurfaceVariant.copy(alpha = 0.38f),

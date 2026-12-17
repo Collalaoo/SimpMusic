@@ -7,6 +7,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
@@ -64,6 +65,16 @@ val LocalAppColors = staticCompositionLocalOf { DarkAppColors }
 
 /** The one corner every rounded artwork takes — covers, thumbnails, sleeves — One UI 9 tile radius (was 4dp). */
 val ArtworkShape = RoundedCornerShape(20.dp)
+
+/** One UI 9 radii mapped onto the M3 shape tokens: cards/dialogs/sheets inherit them app-wide. */
+private val OneUiM3Shapes =
+    Shapes(
+        extraSmall = RoundedCornerShape(12.dp),
+        small = RoundedCornerShape(16.dp),
+        medium = RoundedCornerShape(20.dp),
+        large = RoundedCornerShape(26.dp),
+        extraLarge = RoundedCornerShape(28.dp),
+    )
 
 /** True in dark theme. Provided by [AppTheme] so platform glass (blur/tint) can adapt reliably. */
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
@@ -245,6 +256,7 @@ fun AppTheme(
     CompositionLocalProvider(LocalSystemFont provides systemFont, LocalTextScale provides textSize.scale) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
+            shapes = OneUiM3Shapes,
             content = {
                 CompositionLocalProvider(
                     LocalRippleConfiguration provides SoftRippleConfiguration,
@@ -320,6 +332,7 @@ fun ForceDarkContent(content: @Composable () -> Unit) {
     val darkScheme = LocalForcedDarkColorScheme.current ?: MaterialTheme.colorScheme
     MaterialExpressiveTheme(
         colorScheme = darkScheme,
+        shapes = OneUiM3Shapes,
         content = {
             CompositionLocalProvider(
                 LocalForceDarkText provides true,
@@ -357,6 +370,7 @@ fun SheetTheme(content: @Composable () -> Unit) {
     val appIsDark = LocalAppIsDark.current
     MaterialExpressiveTheme(
         colorScheme = appScheme,
+        shapes = OneUiM3Shapes,
         content = {
             CompositionLocalProvider(
                 LocalForceDarkText provides false,

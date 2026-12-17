@@ -32,10 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.highlight.Highlight
-import com.materialkolor.hct.Hct
-import com.materialkolor.ktx.toColor
-import com.materialkolor.ktx.toHct
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUi
 import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled
 import com.maxrave.simpmusic.ui.theme.scaledSp
 
@@ -105,11 +103,8 @@ fun ExpandableChip(
     val colorScheme = MaterialTheme.colorScheme
     val glassOn = LocalLiquidGlassEnabled.current
     val glassBackdrop = backdrop?.takeIf { glassOn }
-    // A darker shade of primary: the same hue and chroma, 20 tones lower. Mixing primary with black
-    // instead only greys it out, which reads as faded rather than darker.
-    val primaryHct = colorScheme.primary.toHct()
-    val foldedFill = Hct.from(primaryHct.hue, primaryHct.chroma, (primaryHct.tone - 20).coerceAtLeast(0.0)).toColor()
-    val fill by animateColorAsState(if (folded) foldedFill else Color.Transparent)
+    // One UI 9 selection: the gray capsule, not a blue fill.
+    val fill by animateColorAsState(if (folded) OneUi.colors.selectedCapsule else Color.Transparent)
     // Glass draws its own rim; without it the pill is outlined like an unselected chip until it folds.
     val outline by animateColorAsState(
         if (glassBackdrop == null && !folded) colorScheme.outlineVariant else Color.Transparent,
@@ -117,8 +112,8 @@ fun ExpandableChip(
     // Folded, the pill is a selected chip, and a selected chip has no rim (the All chip beside it has
     // none). The rim is drawn over the content, so the solid fill cannot hide it; it fades out instead.
     val rim by animateFloatAsState(if (folded) 0f else 1f)
-    val headFill by animateColorAsState(if (active) colorScheme.primary else Color.Transparent)
-    val headLabel by animateColorAsState(if (active) colorScheme.onPrimary else colorScheme.onSurfaceVariant)
+    val headFill by animateColorAsState(if (active) OneUi.colors.selectedCapsule else Color.Transparent)
+    val headLabel by animateColorAsState(if (active) OneUi.colors.onSurface else colorScheme.onSurfaceVariant)
     ChipFrame(isAnimated = isAnimated && picked != null) {
         Row(
             modifier =
@@ -157,7 +152,7 @@ fun ExpandableChip(
                         ChipBody(
                             text = option,
                             selected = false,
-                            containerColor = if (isPicked) colorScheme.onSurface.copy(alpha = 0.14f) else Color.Transparent,
+                            containerColor = if (isPicked) OneUi.colors.selectedCapsule else Color.Transparent,
                             labelColor = if (isPicked) colorScheme.onSurface else colorScheme.onSurfaceVariant,
                             borderColor = Color.Transparent,
                             onClick = { onSelect(index) },
@@ -173,7 +168,7 @@ fun ExpandableChip(
                 ChipBody(
                     text = pickedLabel,
                     selected = false,
-                    labelColor = colorScheme.onPrimary,
+                    labelColor = OneUi.colors.onSurface,
                     borderColor = Color.Transparent,
                     onClick = { onExpandedChange(true) },
                 )
@@ -229,12 +224,10 @@ private fun ChipBody(
             colors =
                 FilterChipDefaults.elevatedFilterChipColors(
                     containerColor = containerColor,
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    // One UI 9: selected = gray capsule with on-surface label (no blue fill, no check).
+                    selectedContainerColor = OneUi.colors.selectedCapsule,
                     labelColor = labelColor,
-                    // `primary` is a pale #B2C5FF on the dark theme, so the label has to be its
-                    // matching `on` token — a hand-picked white would read on one theme and
-                    // vanish on the other.
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedLabelColor = OneUi.colors.onSurface,
                 ),
             onClick = onClick,
             label = {

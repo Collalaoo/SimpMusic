@@ -67,6 +67,7 @@ import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.KeyboardArrowDown
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.screen.player.content.applemusic.displayName
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiSwitchColors
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.EQUALIZER_BAND_LABELS
 import com.maxrave.simpmusic.viewModel.SettingsViewModel
@@ -321,7 +322,7 @@ fun EqualizerSection(viewModel: SettingsViewModel = koinViewModel()) {
                         Text(text = status, style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Switch(checked = perOutput, onCheckedChange = viewModel::setEqualizerPerOutput)
+                Switch(checked = perOutput, onCheckedChange = viewModel::setEqualizerPerOutput, colors = oneUiSwitchColors())
             }
             Column(modifier = lockable) {
                 Text(

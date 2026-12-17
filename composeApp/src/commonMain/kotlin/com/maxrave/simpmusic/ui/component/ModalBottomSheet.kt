@@ -223,6 +223,7 @@ import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled
 import com.maxrave.simpmusic.ui.theme.LocalSheetOverDarkScreen
 import com.maxrave.simpmusic.ui.theme.SheetTheme
 import com.maxrave.simpmusic.ui.theme.seed
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiSwitchColors
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetUIEvent
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetViewModel
@@ -1265,6 +1266,7 @@ fun QueueBottomSheet(
                                 modifier = Modifier.padding(horizontal = 8.dp),
                             )
                             Switch(
+                                colors = oneUiSwitchColors(),
                                 checked = endlessQueueEnable,
                                 onCheckedChange = {
                                     coroutineScope.launch {
@@ -2045,7 +2047,7 @@ fun SheetSurface(
     // Unspecified: the sheet colour of the app theme, resolved inside SheetTheme.
     containerColor: Color = Color.Unspecified,
     // The card's shape with glass off; the glass shape follows the display instead.
-    flatShape: Shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
+    flatShape: Shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), // OneUiShapes.Panel
     content: @Composable ColumnScope.() -> Unit,
 ) = SheetTheme {
     val color = containerColor.takeOrElse { rememberSurfaceDarkColors().container }
@@ -2635,7 +2637,7 @@ fun SleepTimerBottomSheet(
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         SheetSurface(
-            flatShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                    flatShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), // OneUiShapes.Panel
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
