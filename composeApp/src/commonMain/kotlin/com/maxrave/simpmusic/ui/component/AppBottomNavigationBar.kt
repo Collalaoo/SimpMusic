@@ -38,12 +38,23 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.maxrave.simpmusic.extension.greyScale
+import com.maxrave.simpmusic.ui.icon.AutoGraph
+import com.maxrave.simpmusic.ui.icon.Home
+import com.maxrave.simpmusic.ui.icon.LibraryMusic
+import com.maxrave.simpmusic.ui.icon.Search
+import com.maxrave.simpmusic.ui.icon.Sensors
+import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.AnalyticsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.HomeDestination
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDestination
 import com.maxrave.simpmusic.ui.navigation.destination.library.MixForYouDestination
 import com.maxrave.simpmusic.ui.navigation.destination.search.SearchDestination
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUi
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiFloatingBottomBar
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiNavItem
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiGlass
 import com.maxrave.simpmusic.ui.theme.typo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -122,34 +133,44 @@ fun AppBottomNavigationBar(
         }
     }
 
-    // Search rides in its own circular button, so the capsule holds everything else.
-    val barTabs = bottomNavScreens.filter { it != BottomNavScreen.Search }
+    // One UI 9 floating pill (SennHyperApp oneui9 kit): every tab incl. Search in one glass
+    // capsule, sliding selected capsule. Android phones keep the folding bar in
+    // LiquidGlassAppBottomNavigationBar (its FlatTabBar below carries the same One UI material);
+    // this path is Desktop / non-folding, where there is no mini-player coupling to preserve.
+    val homePainter = rememberVectorPainter(SimpIcons.Home)
+    val searchPainter = rememberVectorPainter(SimpIcons.Search)
+    val libraryPainter = rememberVectorPainter(SimpIcons.LibraryMusic)
+    val analyticsPainter = rememberVectorPainter(SimpIcons.AutoGraph)
+    val mixPainter = rememberVectorPainter(SimpIcons.Sensors)
+    val items =
+        bottomNavScreens.map { screen ->
+            OneUiNavItem(
+                label = stringResource(screen.title),
+                icon =
+                    when (screen) {
+                        BottomNavScreen.Home -> homePainter
+                        BottomNavScreen.Search -> searchPainter
+                        BottomNavScreen.Library -> libraryPainter
+                        BottomNavScreen.Analytics -> analyticsPainter
+                        BottomNavScreen.MixForYou -> mixPainter
+                    },
+            )
+        }
+    val selectedPosition = bottomNavScreens.indexOfFirst { it.ordinal == selectedIndex }.coerceAtLeast(0)
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        // One centred cluster — capsule, gap, FAB — exactly like the glass bar: fill = false keeps
-        // the capsule at its measured width, so the leftover goes around the cluster instead of
-        // wedging itself between the capsule and the search button.
-        horizontalArrangement = Arrangement.Center,
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                .padding(horizontal = 16.dp)
-                .padding(top = 4.dp, bottom = 8.dp),
+                .padding(bottom = 8.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-            FlatTabBar(
-                tabs = barTabs,
-                selectedIndex = selectedIndex,
-                availableWidth = maxWidth,
-                onTabSelected = selectTab,
-            )
-        }
-        Spacer(Modifier.size(12.dp))
-        FlatSearchButton(
-            selected = selectedIndex == BottomNavScreen.Search.ordinal,
-            onClick = { selectTab(BottomNavScreen.Search) },
+        OneUiFloatingBottomBar(
+            items = items,
+            selectedIndex = selectedPosition,
+            onSelect = { selectTab(bottomNavScreens[it]) },
+            pagePosition = selectedPosition.toFloat(),
         )
     }
 }
@@ -169,8 +190,8 @@ internal fun FlatTabBar(
     modifier: Modifier = Modifier,
     collapsedContent: (@Composable () -> Unit)? = null,
 ) {
-    val capsuleColor = MaterialTheme.colorScheme.surfaceContainer
-    val indicatorColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    // One UI 9 material: glass capsule (surface @92% + hairline rim) and the gray selected capsule.
+    val indicatorColor = OneUi.colors.selectedCapsule
     val tabWidth = flatTabWidth(tabs.size, availableWidth)
     val fullWidth = tabWidth * tabs.size + CapsuleInset * 2
     val selectedPosition = tabs.indexOfFirst { it.ordinal == selectedIndex }
@@ -191,8 +212,7 @@ internal fun FlatTabBar(
                 .height(FlatBarHeight)
                 .width(fullWidth)
                 // Also what cuts the full-width tabs down to the surface while the bar is folding.
-                .clip(RoundedCornerShape(FlatBarHeight / 2))
-                .background(capsuleColor),
+                .oneUiGlass(RoundedCornerShape(FlatBarHeight / 2)),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.matchParentSize().unfoldingTabs(fullWidth, clipShape = null)) {
@@ -239,11 +259,12 @@ internal fun FlatTabBar(
                 Row {
                     tabs.forEachIndexed { position, screen ->
                         val selected = position == activePosition
+                        // One UI marks selection with the capsule + alpha/weight, not a blue tint.
                         val contentColor =
                             if (selected) {
-                                MaterialTheme.colorScheme.primary
+                                OneUi.colors.onSurface
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                OneUi.colors.onSurfaceVariant
                             }
                         Column(
                             modifier =
@@ -288,12 +309,11 @@ internal fun FlatSearchButton(
         modifier =
             modifier
                 .size(FlatIndicatorHeight)
-                .clip(CircleShape)
-                .background(
+                .then(
                     if (selected) {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
+                        Modifier.clip(CircleShape).background(OneUi.colors.selectedCapsule)
                     } else {
-                        MaterialTheme.colorScheme.surfaceContainer
+                        Modifier.oneUiGlass(CircleShape)
                     },
                 ).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -301,9 +321,9 @@ internal fun FlatSearchButton(
         CompositionLocalProvider(
             LocalContentColor provides
                 if (selected) {
-                    MaterialTheme.colorScheme.primary
+                    OneUi.colors.onSurface
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    OneUi.colors.onSurfaceVariant
                 },
         ) {
             BottomNavScreen.Search.icon()

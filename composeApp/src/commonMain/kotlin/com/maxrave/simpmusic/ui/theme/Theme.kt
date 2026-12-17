@@ -22,6 +22,12 @@ import com.materialkolor.rememberDynamicColorScheme
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.simpmusic.expect.ui.SystemBarAppearanceEffect
 import com.maxrave.simpmusic.expect.ui.platformDynamicColorScheme
+import com.maxrave.simpmusic.ui.theme.oneui9.LocalOneUiColors
+import com.maxrave.simpmusic.ui.theme.oneui9.LocalOneUiType
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiDarkColors
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiGray
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiLightColors
+import com.maxrave.simpmusic.ui.theme.oneui9.OneUiTypography
 
 /**
  * Semantic colors that sit outside the Material 3 ColorScheme.
@@ -56,8 +62,8 @@ private val LightAppColors =
 
 val LocalAppColors = staticCompositionLocalOf { DarkAppColors }
 
-/** The one corner every rounded artwork takes — covers, thumbnails, sleeves — as Spotify's 4dp. */
-val ArtworkShape = RoundedCornerShape(4.dp)
+/** The one corner every rounded artwork takes — covers, thumbnails, sleeves — One UI 9 tile radius (was 4dp). */
+val ArtworkShape = RoundedCornerShape(20.dp)
 
 /** True in dark theme. Provided by [AppTheme] so platform glass (blur/tint) can adapt reliably. */
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
@@ -149,6 +155,37 @@ private fun ColorScheme.withNeutralLightSurfaces(): ColorScheme =
         inverseOnSurface = Color(0xFFF1F1F1),
     )
 
+/**
+ * One UI 9 reskin: the kit's Samsung gray ramp + accent replace the scheme's neutrals and primary.
+ * Everything keyed off `MaterialTheme.colorScheme` (pages, cards, bars, sheets) follows at once; the
+ * seed-derived secondary/tertiary/container families stay, so artwork-tinted screens keep their hue.
+ */
+private fun ColorScheme.withOneUi9(isDark: Boolean, isAmoled: Boolean = false): ColorScheme {
+    val c = if (isDark) OneUiDarkColors else OneUiLightColors
+    val g = OneUiGray
+    return copy(
+        primary = c.accent,
+        onPrimary = Color.Black,
+        background = if (isAmoled) Color.Black else c.background,
+        onBackground = c.onSurface,
+        surface = if (isAmoled) Color.Black else c.surface,
+        onSurface = c.onSurface,
+        surfaceVariant = if (isDark) g.G90 else g.G15,
+        onSurfaceVariant = c.onSurfaceVariant,
+        surfaceDim = c.background,
+        surfaceBright = c.surfaceContainerHigh,
+        surfaceContainerLowest = if (isAmoled) Color.Black else c.surface,
+        surfaceContainerLow = if (isDark) g.G90 else g.G01,
+        surfaceContainer = c.surfaceContainer,
+        surfaceContainerHigh = c.surfaceContainerHigh,
+        surfaceContainerHighest = if (isDark) g.G70 else g.G15,
+        outline = if (isDark) g.G60 else g.G50,
+        outlineVariant = c.divider,
+        inverseSurface = c.onSurface,
+        inverseOnSurface = c.background,
+    )
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun AppTheme(
@@ -182,7 +219,7 @@ fun AppTheme(
     // Light pins the neutrals to a neutral-grey ramp (the seed otherwise tints them warm/cream);
     // dark keeps the generated neutrals as they are.
     val colorScheme =
-        wallpaperScheme
+        (wallpaperScheme
             ?: rememberDynamicColorScheme(
                 seedColor = seedColor,
                 isDark = isDark,
@@ -190,7 +227,7 @@ fun AppTheme(
                 isAmoled = isAmoled,
                 style = PaletteStyle.TonalSpot,
                 modifyColorScheme = { cs -> if (isDark) cs else cs.withNeutralLightSurfaces() },
-            )
+            )).withOneUi9(isDark, isAmoled)
     // Immersive screens stay dark even at light theme (see [ForceDarkContent]). Resolve their scheme
     // once here instead of letting every such subtree build a palette of its own.
     val forcedDarkScheme =
@@ -201,7 +238,7 @@ fun AppTheme(
                 seedColor = seedColor,
                 isDark = true,
                 style = PaletteStyle.TonalSpot,
-            )
+            ).withOneUi9(isDark = true)
         }
     SystemBarAppearanceEffect(isDark)
     // Provided outside the theme: typo() below reads them while building the theme's typography.
@@ -220,6 +257,8 @@ fun AppTheme(
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalTitleMarquee provides titleMarquee,
                     LocalIsAmoled provides isAmoled,
+                    LocalOneUiColors provides if (isDark) OneUiDarkColors else OneUiLightColors,
+                    LocalOneUiType provides OneUiTypography,
                     content = content,
                 )
             },
@@ -287,6 +326,8 @@ fun ForceDarkContent(content: @Composable () -> Unit) {
                 LocalIsDarkTheme provides true,
                 LocalContentColor provides darkScheme.onSurfaceVariant,
                 LocalAppColors provides DarkAppColors,
+                LocalOneUiColors provides OneUiDarkColors,
+                LocalOneUiType provides OneUiTypography,
                 content = content,
             )
         },
@@ -323,6 +364,8 @@ fun SheetTheme(content: @Composable () -> Unit) {
                 LocalIsDarkTheme provides appIsDark,
                 LocalContentColor provides appScheme.onSurfaceVariant,
                 LocalAppColors provides if (appIsDark) DarkAppColors else LightAppColors,
+                LocalOneUiColors provides if (appIsDark) OneUiDarkColors else OneUiLightColors,
+                LocalOneUiType provides OneUiTypography,
                 content = content,
             )
         },

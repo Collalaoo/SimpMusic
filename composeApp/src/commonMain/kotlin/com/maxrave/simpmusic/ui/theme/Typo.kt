@@ -21,10 +21,20 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.poppins_medium
+import simpmusic.composeapp.generated.resources.samsung_sans
+import simpmusic.composeapp.generated.resources.samsung_sans_medium
 
-/** The app's text font: the device's own with "Use system font" on ([LocalSystemFont]), Poppins otherwise. */
+/** The app's text font: the device's own with "Use system font" on ([LocalSystemFont]), Samsung Sans (One UI 9) otherwise. */
 @Composable
-fun fontFamily(): FontFamily = if (LocalSystemFont.current) FontFamily.Default else poppinsFontFamily()
+fun fontFamily(): FontFamily = if (LocalSystemFont.current) FontFamily.Default else samsungSansFontFamily()
+
+/** Samsung Sans from the One UI 9 kit (`ui/theme/oneui9`), bundled as Compose resources so Desktop/iOS get it too. */
+@Composable
+fun samsungSansFontFamily(): FontFamily =
+    FontFamily(
+        Font(Res.font.samsung_sans, FontWeight.Normal, FontStyle.Normal),
+        Font(Res.font.samsung_sans_medium, FontWeight.Medium, FontStyle.Normal),
+    )
 
 /** Poppins whatever the setting says, for designs drawn in it, such as the listening receipt. */
 @Composable
