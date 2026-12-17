@@ -51,9 +51,12 @@ fun PlayerControlLayout(
     // light glass surface is nearly invisible.
     activeColor: Color = seed,
     contentColor: Color = Color.White,
+    // SennHyperApp One UI player transport: only Prev/Play/Next get translucent glass circles
+    // (46dp @21% white, play 50dp @26%), Shuffle/Repeat stay plain glyphs on the outer sides.
+    oneUiTransport: Boolean = false,
     onUIEvent: (UIEvent) -> Unit,
 ) = LeftToRight {
-    val height = if (isSmallSize) 48.dp else 96.dp
+    val height = if (isSmallSize) 48.dp else if (oneUiTransport) 64.dp else 96.dp
     val smallIcon = if (isSmallSize) 20.dp to 28.dp else 32.dp to 42.dp
     val mediumIcon = if (isSmallSize) 28.dp to 38.dp else 42.dp to 52.dp
     val bigIcon = if (isSmallSize) 38.dp to 48.dp else 72.dp to 96.dp
@@ -87,14 +90,14 @@ fun PlayerControlLayout(
                             imageVector = SimpIcons.Shuffle,
                             tint = contentColor,
                             contentDescription = "",
-                            modifier = Modifier.size(smallIcon.first),
+                            modifier = Modifier.size(if (oneUiTransport) 24.dp else smallIcon.first),
                         )
                     } else {
                         Icon(
                             imageVector = SimpIcons.Shuffle,
                             tint = activeColor,
                             contentDescription = "",
-                            modifier = Modifier.size(smallIcon.first),
+                            modifier = Modifier.size(if (oneUiTransport) 24.dp else smallIcon.first),
                         )
                     }
                 }
@@ -104,8 +107,8 @@ fun PlayerControlLayout(
             Box(
                 modifier =
                     Modifier
-                        .background(Color.Transparent)
-                        .size(mediumIcon.second)
+                        .background(if (oneUiTransport) Color(0x36FFFFFF) else Color.Transparent)
+                        .size(if (oneUiTransport) 46.dp else mediumIcon.second)
                         .aspectRatio(1f)
                         .clip(
                             CircleShape,
@@ -121,7 +124,7 @@ fun PlayerControlLayout(
                     imageVector = SimpIcons.SkipPrevious,
                     tint = if (controllerState.isPreviousAvailable) contentColor else contentColor.copy(alpha = 0.4f),
                     contentDescription = "",
-                    modifier = Modifier.size(mediumIcon.first),
+                    modifier = Modifier.size(if (oneUiTransport) 26.dp else mediumIcon.first),
                 )
             }
         }
@@ -129,8 +132,8 @@ fun PlayerControlLayout(
             Box(
                 modifier =
                     Modifier
-                        .background(Color.Transparent)
-                        .size(bigIcon.second)
+                        .background(if (oneUiTransport) Color(0x42FFFFFF) else Color.Transparent)
+                        .size(if (oneUiTransport) 50.dp else bigIcon.second)
                         .aspectRatio(1f)
                         .clip(
                             CircleShape,
@@ -143,17 +146,17 @@ fun PlayerControlLayout(
                 Crossfade(targetState = controllerState.isPlaying) { isPlaying ->
                     if (!isPlaying) {
                         Icon(
-                            imageVector = if (plainPlayPause) SimpIcons.PlayArrow else SimpIcons.PlayCircle,
+                            imageVector = if (plainPlayPause || oneUiTransport) SimpIcons.PlayArrow else SimpIcons.PlayCircle,
                             tint = contentColor,
                             contentDescription = "",
-                            modifier = Modifier.size(bigIcon.first),
+                            modifier = Modifier.size(if (oneUiTransport) 28.dp else bigIcon.first),
                         )
                     } else {
                         Icon(
-                            imageVector = if (plainPlayPause) SimpIcons.Pause else SimpIcons.PauseCircle,
+                            imageVector = if (plainPlayPause || oneUiTransport) SimpIcons.Pause else SimpIcons.PauseCircle,
                             tint = contentColor,
                             contentDescription = "",
-                            modifier = Modifier.size(bigIcon.first),
+                            modifier = Modifier.size(if (oneUiTransport) 28.dp else bigIcon.first),
                         )
                     }
                 }
@@ -163,8 +166,8 @@ fun PlayerControlLayout(
             Box(
                 modifier =
                     Modifier
-                        .background(Color.Transparent)
-                        .size(mediumIcon.second)
+                        .background(if (oneUiTransport) Color(0x36FFFFFF) else Color.Transparent)
+                        .size(if (oneUiTransport) 46.dp else mediumIcon.second)
                         .aspectRatio(1f)
                         .clip(
                             CircleShape,
@@ -180,7 +183,7 @@ fun PlayerControlLayout(
                     imageVector = SimpIcons.SkipNext,
                     tint = if (controllerState.isNextAvailable) contentColor else contentColor.copy(alpha = 0.4f),
                     contentDescription = "",
-                    modifier = Modifier.size(mediumIcon.first),
+                    modifier = Modifier.size(if (oneUiTransport) 26.dp else mediumIcon.first),
                 )
             }
         }
@@ -205,7 +208,7 @@ fun PlayerControlLayout(
                                 imageVector = SimpIcons.Repeat,
                                 tint = contentColor,
                                 contentDescription = "",
-                                modifier = Modifier.size(smallIcon.first),
+                                modifier = Modifier.size(if (oneUiTransport) 24.dp else smallIcon.first),
                             )
                         }
 
@@ -214,7 +217,7 @@ fun PlayerControlLayout(
                                 imageVector = SimpIcons.Repeat,
                                 tint = activeColor,
                                 contentDescription = "",
-                                modifier = Modifier.size(smallIcon.first),
+                                modifier = Modifier.size(if (oneUiTransport) 24.dp else smallIcon.first),
                             )
                         }
 
@@ -223,7 +226,7 @@ fun PlayerControlLayout(
                                 imageVector = SimpIcons.RepeatOne,
                                 tint = activeColor,
                                 contentDescription = "",
-                                modifier = Modifier.size(smallIcon.first),
+                                modifier = Modifier.size(if (oneUiTransport) 24.dp else smallIcon.first),
                             )
                         }
                     }

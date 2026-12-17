@@ -15,6 +15,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MarqueeAnimationMode
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -82,10 +83,15 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
+import kotlin.math.PI
+import kotlin.math.sin
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -2011,6 +2017,11 @@ internal fun ColumnScope.SpotifyPlaybackControls(
                 }
             }
         }
+        // Senn One UI waveform seekbar: artwork-palette hills for the played part, plain line after.
+        // Static hills (Senn animates the phase while playing): no per-frame redraw in the player.
+        val seekFraction = state.sliderHandover.shown(state.sliderValue / 100f)
+        val waveAccent = state.startColor.value
+        val waveLight = state.endColor.value
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
             ValueSlider(
                 // material3 1.5.0-alpha25 keeps a
@@ -2022,7 +2033,7 @@ internal fun ColumnScope.SpotifyPlaybackControls(
                 // sliderValue stays on the 0..100 scale that
                 // UIEvent.UpdateProgress and the time labels
                 // are built around.
-                value = state.sliderHandover.shown(state.sliderValue / 100f),
+                value = seekFraction,
                 onValueChangeFinished = {
                     actions.onSliderChangeFinished()
                 },
@@ -2036,49 +2047,85 @@ internal fun ColumnScope.SpotifyPlaybackControls(
                         .align(
                             Alignment.TopCenter,
                         ),
-                track = { sliderState ->
+                track = { _ ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         HandoverHalo(state.sliderHandover, fraction = state.sliderValue / 100f, height = 5.dp, light = state.crossfadeLight)
-                        SliderDefaults.Track(
+                        Canvas(
                             modifier =
                                 Modifier
-                                    .height(5.dp),
-                            enabled = true,
-                            sliderState = sliderState,
-                            colors =
-                                SliderDefaults.colors().copy(
-                                    thumbColor = Color.White,
-                                    activeTrackColor = Color.White,
-                                    inactiveTrackColor = Color.Transparent,
-                                ),
-                            thumbTrackGapSize = 0.dp,
-                            drawTick = { _, _ -> },
-                            drawStopIndicator = null,
-                        )
+                                    .fillMaxWidth()
+                                    .height(32.dp),
+                        ) {
+                            val baselineY = size.height * 0.64f
+                            val trackH = 4.5.dp.toPx()
+                            val thumbX = (seekFraction.coerceIn(0f, 1f) * size.width)
+                            if (thumbX < size.width) {
+                                drawLine(
+                                    color = Color(0x66FFFFFF),
+                                    start = Offset(thumbX, baselineY),
+                                    end = Offset(size.width, baselineY),
+                                    strokeWidth = trackH,
+                                    cap = StrokeCap.Round,
+                                )
+                            }
+                            val leftSpan = thumbX
+                            if (leftSpan > 4f) {
+                                val maxHillH = 12.dp.toPx()
+                                val phase = 0.7f
+                                val steps = 36
+                                val backHill = Path().apply {
+                                    moveTo(0f, baselineY)
+                                    for (i in 0..steps) {
+                                        val frac = i.toFloat() / steps
+                                        val x = leftSpan * frac
+                                        val env = sin(frac * PI.toFloat())
+                                        val peak = (0.5f + 0.5f * sin(frac * 3.1f * PI.toFloat() - phase)) * env
+                                        lineTo(x, baselineY - peak * maxHillH)
+                                    }
+                                    lineTo(leftSpan, baselineY)
+                                    close()
+                                }
+                                drawPath(backHill, color = waveLight.copy(alpha = 0.55f))
+                                val frontHill = Path().apply {
+                                    moveTo(0f, baselineY)
+                                    for (i in 0..steps) {
+                                        val frac = i.toFloat() / steps
+                                        val x = leftSpan * frac
+                                        val env = sin(frac * PI.toFloat())
+                                        val peak = (0.45f + 0.55f * sin(frac * 2.2f * PI.toFloat() - phase * 1.2f + 1.2f)) * env
+                                        lineTo(x, baselineY - peak * maxHillH * 0.85f)
+                                    }
+                                    lineTo(leftSpan, baselineY)
+                                    close()
+                                }
+                                drawPath(frontHill, color = waveAccent.copy(alpha = 0.85f))
+                                drawLine(
+                                    color = waveAccent,
+                                    start = Offset(0f, baselineY),
+                                    end = Offset(leftSpan, baselineY),
+                                    strokeWidth = trackH,
+                                    cap = StrokeCap.Round,
+                                )
+                            }
+                        }
                     }
                 },
                 thumb = {
-                    SliderDefaults.Thumb(
-                        modifier =
-                            Modifier
-                                .height(18.dp)
-                                .width(8.dp)
-                                .padding(
-                                    vertical = 4.dp,
-                                ),
-                        thumbSize = DpSize(8.dp, 8.dp),
-                        interactionSource =
-                            remember {
-                                MutableInteractionSource()
-                            },
-                        colors =
-                            SliderDefaults.colors().copy(
-                                thumbColor = Color.White,
-                                activeTrackColor = Color.White,
-                                inactiveTrackColor = Color.Transparent,
+                    Canvas(modifier = Modifier.size(20.dp)) {
+                        val r = 8.dp.toPx()
+                        val c = Offset(size.width / 2, size.height / 2)
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(waveAccent.copy(alpha = 0.55f), Color.Transparent),
+                                center = c,
+                                radius = r * 2.1f,
                             ),
-                        enabled = true,
-                    )
+                            radius = r * 2.1f,
+                            center = c,
+                        )
+                        drawCircle(color = waveAccent, radius = r, center = c)
+                        drawCircle(color = Color.White, radius = r, center = c, style = Stroke(width = 2.4.dp.toPx()))
+                    }
                 },
             )
         }
@@ -2118,9 +2165,10 @@ internal fun ColumnScope.SpotifyPlaybackControls(
                 .fillMaxWidth()
                 .height(5.dp),
     )
-    // Control Button Layout
+    // Control Button Layout (One UI transport from the SennHyperApp player card)
     PlayerControlLayout(
         state.controllerState,
+        oneUiTransport = true,
     ) {
         actions.onUIEvent(it)
     }

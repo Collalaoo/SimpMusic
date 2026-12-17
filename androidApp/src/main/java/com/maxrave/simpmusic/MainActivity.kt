@@ -276,7 +276,8 @@ class MainActivity : AppCompatActivity() {
         }
         viewModel.getLocation()
 
-        if (!BuildConfig.DEBUG) viewModel.checkOfficialBuild(packageName, signingCertSha256())
+        // One UI fork: personal build signed with the debug key — the upstream unofficial-build
+        // block would reject it, so the check is disabled here.
         setContent {
             App(viewModel)
         }

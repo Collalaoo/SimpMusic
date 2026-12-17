@@ -89,6 +89,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // Personal One UI fork: R8-optimized but signed with the standard debug key so CI
+            // artifacts install and update in place; .dev suffix keeps it beside the official app.
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".dev"
         }
         debug {
             isMinifyEnabled = false

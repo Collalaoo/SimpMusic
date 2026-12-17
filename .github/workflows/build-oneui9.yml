@@ -1,4 +1,4 @@
-name: Build One UI 9 APK (FOSS debug)
+name: Build One UI 9 APK (FOSS release)
 on:
   workflow_dispatch:
   push:
@@ -19,9 +19,9 @@ jobs:
         run: echo "isFullBuild=false" >> ./gradle.properties
       - name: Generate aboutLibraries.json
         run: ./gradlew exportLibraryDefinitions
-      - name: Build debug APK
-        run: ./gradlew androidApp:assembleDebug
+      - name: Build release APK (R8-optimized, debug-key signed in androidApp)
+        run: ./gradlew androidApp:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: SimpMusic-OneUI9-debug-apk
-          path: androidApp/build/outputs/apk/debug/*.apk
+          name: SimpMusic-OneUI9-release-apk
+          path: androidApp/build/outputs/apk/release/*.apk
