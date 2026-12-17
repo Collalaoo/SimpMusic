@@ -30,10 +30,13 @@ object OneUiGray {
     val G95 = Color(0xFF17171A); val G100 = Color(0xFF010102)
 }
 
-val SamsungSans = FontFamily(
-    Font(Res.font.samsung_sans, FontWeight.Normal),
-    Font(Res.font.samsung_sans_medium, FontWeight.Medium),
-)
+/** Compose Resources' Font() is @Composable (unlike Android R.font), so this is a function, not a val. */
+@Composable
+fun samsungSansFontFamily(): FontFamily =
+    FontFamily(
+        Font(Res.font.samsung_sans, FontWeight.Normal),
+        Font(Res.font.samsung_sans_medium, FontWeight.Medium),
+    )
 
 @Immutable
 data class OneUiColors(
@@ -130,18 +133,26 @@ data class OneUiType(
     val displayLight: TextStyle, val displayBold: TextStyle,
 )
 
-private fun ts(size: Int, weight: FontWeight, line: Int) =
-    TextStyle(fontFamily = SamsungSans, fontSize = size.sp, fontWeight = weight, lineHeight = line.sp)
+private fun ts(family: FontFamily, size: Int, weight: FontWeight, line: Int) =
+    TextStyle(fontFamily = family, fontSize = size.sp, fontWeight = weight, lineHeight = line.sp)
 
-val OneUiTypography = OneUiType(
-    hero = ts(32, FontWeight.Bold, 38), heroSubtitle = ts(14, FontWeight.Normal, 20),
-    toolbarTitle = ts(20, FontWeight.Bold, 26), subpageTitle = ts(19, FontWeight.Medium, 24),
-    sectionHeader = ts(18, FontWeight.Bold, 24), sectionLabel = ts(13, FontWeight.Medium, 18),
-    listPrimary = ts(17, FontWeight.Normal, 22), listSecondary = ts(13, FontWeight.Normal, 18),
-    body = ts(15, FontWeight.Normal, 22), button = ts(15, FontWeight.Medium, 20), chip = ts(14, FontWeight.Medium, 18),
-    navLabel = ts(10, FontWeight.Normal, 13), caption = ts(12, FontWeight.Normal, 16),
-    displayLight = ts(44, FontWeight.Light, 48), displayBold = ts(40, FontWeight.Bold, 44),
-)
+private fun oneUiTypography(family: FontFamily) =
+    OneUiType(
+        hero = ts(family, 32, FontWeight.Bold, 38), heroSubtitle = ts(family, 14, FontWeight.Normal, 20),
+        toolbarTitle = ts(family, 20, FontWeight.Bold, 26), subpageTitle = ts(family, 19, FontWeight.Medium, 24),
+        sectionHeader = ts(family, 18, FontWeight.Bold, 24), sectionLabel = ts(family, 13, FontWeight.Medium, 18),
+        listPrimary = ts(family, 17, FontWeight.Normal, 22), listSecondary = ts(family, 13, FontWeight.Normal, 18),
+        body = ts(family, 15, FontWeight.Normal, 22), button = ts(family, 15, FontWeight.Medium, 20), chip = ts(family, 14, FontWeight.Medium, 18),
+        navLabel = ts(family, 10, FontWeight.Normal, 13), caption = ts(family, 12, FontWeight.Normal, 16),
+        displayLight = ts(family, 44, FontWeight.Light, 48), displayBold = ts(family, 40, FontWeight.Bold, 44),
+    )
+
+/** Fallback outside a provider (previews); [AppTheme] provides the Samsung Sans one. */
+val OneUiTypography = oneUiTypography(FontFamily.Default)
+
+/** The kit typography in Samsung Sans — needs a composable context for the resource fonts. */
+@Composable
+fun oneUiTypographyWithSamsung(): OneUiType = oneUiTypography(samsungSansFontFamily())
 
 val LocalOneUiColors = staticCompositionLocalOf { OneUiLightColors }
 val LocalOneUiType = staticCompositionLocalOf { OneUiTypography }
@@ -165,7 +176,7 @@ fun OneUiTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
         primary = c.accent, background = c.background, surface = c.surface, surfaceContainer = c.surfaceContainer,
         onBackground = c.onSurface, onSurface = c.onSurface, onSurfaceVariant = c.onSurfaceVariant, outlineVariant = c.divider,
     )
-    CompositionLocalProvider(LocalOneUiColors provides c, LocalOneUiType provides OneUiTypography) {
+    CompositionLocalProvider(LocalOneUiColors provides c, LocalOneUiType provides oneUiTypographyWithSamsung()) {
         MaterialTheme(colorScheme = m3) {
             CompositionLocalProvider(
                 LocalTextStyle provides OneUiTypography.body,

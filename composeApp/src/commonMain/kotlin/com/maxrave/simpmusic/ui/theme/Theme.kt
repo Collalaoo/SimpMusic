@@ -27,7 +27,7 @@ import com.maxrave.simpmusic.ui.theme.oneui9.LocalOneUiType
 import com.maxrave.simpmusic.ui.theme.oneui9.OneUiDarkColors
 import com.maxrave.simpmusic.ui.theme.oneui9.OneUiGray
 import com.maxrave.simpmusic.ui.theme.oneui9.OneUiLightColors
-import com.maxrave.simpmusic.ui.theme.oneui9.OneUiTypography
+import com.maxrave.simpmusic.ui.theme.oneui9.oneUiTypographyWithSamsung
 
 /**
  * Semantic colors that sit outside the Material 3 ColorScheme.
@@ -258,7 +258,7 @@ fun AppTheme(
                     LocalTitleMarquee provides titleMarquee,
                     LocalIsAmoled provides isAmoled,
                     LocalOneUiColors provides if (isDark) OneUiDarkColors else OneUiLightColors,
-                    LocalOneUiType provides OneUiTypography,
+                    LocalOneUiType provides oneUiTypographyWithSamsung(),
                     content = content,
                 )
             },
@@ -327,7 +327,7 @@ fun ForceDarkContent(content: @Composable () -> Unit) {
                 LocalContentColor provides darkScheme.onSurfaceVariant,
                 LocalAppColors provides DarkAppColors,
                 LocalOneUiColors provides OneUiDarkColors,
-                LocalOneUiType provides OneUiTypography,
+                LocalOneUiType provides oneUiTypographyWithSamsung(),
                 content = content,
             )
         },
@@ -365,7 +365,7 @@ fun SheetTheme(content: @Composable () -> Unit) {
                 LocalContentColor provides appScheme.onSurfaceVariant,
                 LocalAppColors provides if (appIsDark) DarkAppColors else LightAppColors,
                 LocalOneUiColors provides if (appIsDark) OneUiDarkColors else OneUiLightColors,
-                LocalOneUiType provides OneUiTypography,
+                LocalOneUiType provides oneUiTypographyWithSamsung(),
                 content = content,
             )
         },

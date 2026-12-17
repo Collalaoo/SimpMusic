@@ -59,15 +59,7 @@ kotlin {
         }
     }
 
-    // The iOS port is in progress. Opt in to compile/link diagnostics without
-    // making the unfinished Native source sets part of normal Android/Desktop builds.
-    // The framework the Xcode app links is built by :iosFramework, which exports only what Swift calls.
-    if (providers.gradleProperty("enableIos").map(String::toBoolean).getOrElse(false)) {
-        iosArm64()
-        iosSimulatorArm64()
-    }
-
-    jvm()
+    // Android-only fork (One UI 9): no jvm/desktop or iOS targets.
     applyDefaultHierarchyTemplate()
 
     sourceSets {
@@ -192,35 +184,8 @@ kotlin {
             implementation(libs.liquid.glass)
             implementation(libs.liquid.glass.shape)
         }
-        findByName("iosMain")?.dependencies {
-            implementation("io.coil-kt.coil3:coil-network-ktor3:${libs.versions.coil3.get()}")
-            implementation(libs.ktor.client.darwin)
-            // Crash reporting with its own DSN (SENTRY_DSN_IOS); iOS has no FOSS build to keep it out of.
-            implementation(libs.sentry.kmp)
-        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-        }
-        jvmMain.dependencies {
-            implementation(libs.commons.io)
-            // Was in commonMain; androidx ui-tooling-preview ships no iOS variant.
-            implementation(libs.ui.tooling.preview)
-            api(libs.coil.network.okhttp)
-            // Desktop app entry (main.kt), jpackage/Conveyor
-            // packaging, and tray icon live in :desktopApp per the
-            // JetBrains 2026 KMP default structure. This module keeps the
-            // shared JVM UI + expect/actuals and their direct dependencies.
-            implementation(compose.desktop.currentOs)
-            implementation(libs.kotlinx.coroutinesSwing)
-            implementation(libs.sentry.jvm)
-            implementation(libs.native.tray)
-            implementation(libs.nucleus.core.runtime)
-            implementation(projects.mediaJvmUi)
-            // Native desktop window handling: AppKit drags and Win32 borderless fullscreen.
-            implementation(libs.jna)
-            implementation(libs.jna.platform)
-            // QR codes
-            implementation(libs.zxing.core)
         }
     }
 }
