@@ -63,8 +63,8 @@ private const val TAG = "LiquidGlassAppBottomNavigationBar"
 // How long the bar takes to morph between the tab bar and the collapsed pill.
 private const val BAR_MORPH_MS = 300
 private val BarEdgePadding = 16.dp
-private val SearchGap = 12.dp
-private val SearchSize = 56.dp
+private val SearchGap = 8.dp
+private val SearchSize = 48.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -158,6 +158,16 @@ actual fun LiquidGlassAppBottomNavigationBar(
             isInSearchDestination = current.hasRoute(SearchDestination::class)
         }
     }
+    // Keep the highlight on the tab actually shown: system/predictive back pops without going
+    // through selectTab, so without this the bar keeps the popped tab lit. Only tab destinations
+    // sync; a pushed detail (playlist over Library) keeps the last tab, as before.
+    LaunchedEffect(currentBackStackEntry) {
+        val entry = currentBackStackEntry ?: return@LaunchedEffect
+        bottomNavScreens.firstOrNull { screen ->
+            entry.destination.hierarchy.any { it.hasRoute(screen.destination::class) }
+        }?.let { selectedIndex = it.ordinal }
+    }
+
 
     LaunchedEffect(isInSearchDestination) {
         isExpanded = !isInSearchDestination

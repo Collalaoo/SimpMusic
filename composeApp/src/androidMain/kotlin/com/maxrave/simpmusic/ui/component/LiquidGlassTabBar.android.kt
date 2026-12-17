@@ -74,12 +74,13 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 
 private val CapsuleShape = RoundedCornerShape(percent = 50)
-private val TabWidth = 96.dp
-internal val BarHeight = 64.dp
-private val BlobHeight = 56.dp
+// One UI 9 geometry, mirrors the flat bar: tab 75dp, bar 58dp, blob 50dp.
+private val TabWidth = 75.dp
+internal val BarHeight = 58.dp
+private val BlobHeight = 50.dp
 // Breathing room between the capsule edge and the pill on the first/last tab. The pill is a full
 // tab wide, so without this it sits flush against the capsule's rounded end.
-private val BarInset = 6.dp
+private val BarInset = 4.dp
 
 /**
  * iOS 26 / Kyant-style liquid sliding tab bar.

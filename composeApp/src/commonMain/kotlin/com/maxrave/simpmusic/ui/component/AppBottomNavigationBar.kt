@@ -104,6 +104,13 @@ fun AppBottomNavigationBar(
     // A tab can disappear from the list under the user: tracking gets turned off while Analytics is
     // selected, or the YouTube session ends while Mix for you is. Fall back to Home in both cases so
     // nothing is left highlighted.
+    // Same back-stack sync as the Android folding bar: system back must move the highlight too.
+    LaunchedEffect(currentBackStackEntry) {
+        val entry = currentBackStackEntry ?: return@LaunchedEffect
+        bottomNavScreens.firstOrNull { screen ->
+            entry.destination.hierarchy.any { it.hasRoute(screen.destination::class) }
+        }?.let { selectedIndex = it.ordinal }
+    }
     LaunchedEffect(showAnalyticsTab, showMixForYouTab) {
         if ((!showAnalyticsTab && selectedIndex == BottomNavScreen.Analytics.ordinal) ||
             (!showMixForYouTab && selectedIndex == BottomNavScreen.MixForYou.ordinal)
@@ -333,10 +340,11 @@ internal fun FlatSearchButton(
 
 // Mirrors the glass tab bar's geometry (TabWidth/BarHeight/BlobHeight/BarInset in
 // LiquidGlassTabBar.android.kt) so the two bars are one form in two materials.
-private val FlatTabWidth = 96.dp
-private val FlatBarHeight = 64.dp
-private val FlatIndicatorHeight = 56.dp
-private val CapsuleInset = 6.dp
+// One UI 9 geometry (kit OneUiDimens): tab typical 75dp, bar 58dp, selected capsule 50dp, inset 4dp.
+private val FlatTabWidth = 75.dp
+private val FlatBarHeight = 58.dp
+private val FlatIndicatorHeight = 50.dp
+private val CapsuleInset = 4.dp
 
 // Every tab the same width, capped so two tabs on a wide screen do not stretch into slabs — the
 // same budget rule as the glass tab bar.
@@ -441,6 +449,13 @@ fun AppNavigationRail(
     // A tab can disappear from the list under the user: tracking gets turned off while Analytics is
     // selected, or the YouTube session ends while Mix for you is. Fall back to Home in both cases so
     // nothing is left highlighted.
+    // Same back-stack sync as the Android folding bar: system back must move the highlight too.
+    LaunchedEffect(currentBackStackEntry) {
+        val entry = currentBackStackEntry ?: return@LaunchedEffect
+        bottomNavScreens.firstOrNull { screen ->
+            entry.destination.hierarchy.any { it.hasRoute(screen.destination::class) }
+        }?.let { selectedIndex = it.ordinal }
+    }
     LaunchedEffect(showAnalyticsTab, showMixForYouTab) {
         if ((!showAnalyticsTab && selectedIndex == BottomNavScreen.Analytics.ordinal) ||
             (!showMixForYouTab && selectedIndex == BottomNavScreen.MixForYou.ordinal)
